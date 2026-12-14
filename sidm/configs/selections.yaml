@@ -54,7 +54,7 @@ ljsource_cuts: &ljsource_cuts
 ljsource_cuts_pass_trigger: &ljsource_cuts_pass_trigger
   obj_cuts:
       <<: *obj_ljsource_cuts
-  evt_cuts: &evt_pass_trigger
+  evt_cuts:
     - "pass triggers"
       
 
@@ -88,7 +88,7 @@ ljsource_cuts_no_cross_clean: &ljsource_cuts_no_cross_clean
 ljsource_cuts_no_cross_clean_pass_trigger: &ljsource_cuts_no_cross_clean_pass_trigger
   obj_cuts:
     <<: *obj_ljsource_cuts_no_cross_clean
-  evt_cuts: &evt_pass_trigger
+  evt_cuts:
     - "pass triggers"
 
 ljsource_cuts_barrel: &ljsource_cuts_barrel
