@@ -6,12 +6,11 @@
 ### Main selections ###
 
 no_cuts: &no_cuts
-  obj_cuts: &minimal_obj_cuts
+  obj_cuts: &no_obj_cuts
     electrons: &no_ele_cuts
       - "pT > 0 GeV"
     muons: &no_mu_cuts
       - "pT > 0 GeV"
-      - "looseID"
     photons: &no_photon_cuts
       - "pT > 0 GeV"
     dsaMuons: &no_dsaMuon_cuts
@@ -20,7 +19,7 @@ no_cuts: &no_cuts
 # Trigger only. Apparently the processor needs an obj_cuts so the "trigger" yaml entry won't work
 pass_trigger: &pass_trigger
   obj_cuts: &obj_pass_trigger
-    <<: *minimal_obj_cuts          # pT > 0 on electrons, muons, photons, dsaMuons
+    <<: *no_obj_cuts          # pT > 0 on electrons, muons, photons, dsaMuons
   evt_cuts: &evt_pass_trigger
     - "pass triggers"
 
@@ -50,6 +49,47 @@ ljsource_cuts: &ljsource_cuts
       - "displaced ID"
       - "all" # cross-cleaning
       - "eta-phi_veto"
+
+#Add trigger requirement
+ljsource_cuts_pass_trigger: &ljsource_cuts_pass_trigger
+  obj_cuts:
+      <<: *obj_ljsource_cuts
+  evt_cuts: &evt_pass_trigger
+    - "pass triggers"
+      
+
+# Remove cross cleaning and add in trigger requirements from &ljsource_cuts
+ljsource_cuts_no_cross_clean: &ljsource_cuts_no_cross_clean
+  obj_cuts: &obj_ljsource_cuts_no_cross_clean
+    electrons: &electrons_ljsource_cuts_no_cross_clean
+      - "pT > 10 GeV"
+      - "|eta| < 2.4"
+      - 'MVANonIsoWPL'
+      - "eta-phi_veto"
+    muons: &muons_ljsource_cuts_no_cross_clean
+      - "looseID"
+      - "pT > 5 GeV"
+      - "|eta| < 2.4"
+      - "eta-phi_veto"
+    photons: &photons_ljsource_cuts_no_cross_clean
+      - "pT > 20 GeV"
+      - "|eta| < 2.5"
+      - 'Custom Cutbased'
+      - "pixelSeed"
+      - 'Photon DR Veto 0p025'
+      - "eta-phi_veto"
+    dsaMuons: &dsaMuons_ljsource_cuts_no_cross_clean
+      - "pT > 10 GeV"
+      - "|eta| < 2.4"
+      - "displaced ID"
+      - "eta-phi_veto"
+      # - "all" # cross-cleaning
+
+ljsource_cuts_no_cross_clean_pass_trigger: &ljsource_cuts_no_cross_clean_pass_trigger
+  obj_cuts:
+    <<: *obj_ljsource_cuts_no_cross_clean
+  evt_cuts: &evt_pass_trigger
+    - "pass triggers"
 
 ljsource_cuts_barrel: &ljsource_cuts_barrel
   obj_cuts: &obj_ljsource_cuts_barrel
