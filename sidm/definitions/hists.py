@@ -5775,3 +5775,68 @@ hist_defs.update({
     "muon_matchedGenMu_genA_lxy": gen_lepton_lxy_recoEff("genAs_toMu", "muons"),
     "dsaMuon_matchedGenMu_genA_lxy": gen_lepton_lxy_recoEff("genAs_toMu", "dsaMuons"),
 })
+
+
+# ---------------------------------------------------------------------------------------------
+# PF and DSA muon reconstruction efficiency vs dR(mu, mu) of the dark photon's two gen muons
+#
+# Same idea as the per-dark-photon efficiency vs Lxy above, but the x axis is the opening angle
+# of the Z_d -> mumu decay, to see how well two collimated muons are reconstructed as two muons.
+#   x axis:      dR between the two gen muons from the same gen Z_d -> mumu (daughters_dR, i.e.
+#                the first two entries of Z_d.children, for every Z_d with >= 2 children).
+#   denominator: every such Z_d -> mumu: the existing gen hists genA_toMu_daughters_dR
+#                (100 bins, 0-1) and genA_toMu_daughters_dR_logx (80 log bins, 1e-4 - 1).
+#   numerator:   the Z_d -> mumu with two reco PF (DSA) muons nearby. Two definitions:
+#     "bothMatched" (default): each of the two gen muons is matched one-to-one to its own reco
+#                  muon within dR < recoEff_lepton_dr (= 0.2, unique_dR_match above), so a single
+#                  reco muon can never stand for both muons of a collimated pair, nor be shared
+#                  between the two dark photons of an event.
+#     "2nearA":    >= 2 reco muons within dR < 0.4 of the gen Z_d, i.e. the Lxy numerator above
+#                  (>= 1 reco muon within dR < 0.4) with two muons required instead of one. Simpler,
+#                  but a reco muon may count for both dark photons, and wide pairs lose a muon
+#                  outside the cone: from dR(mu, mu) ~ 0.8 for an even pT split down to ~ 0.45
+#                  for a 90/10 split.
+#   Only reco muons that pass the channel's object cuts count (see the Lxy notes above about
+#   standalone-only muons in objs["muons"] when the channel has no PF/ID cut).
+# The numerators use the same Z_d selection and binning as their denominators, so each numerator
+# is a subset of its denominator bin by bin and utilities.get_eff_hist / plot_ratio apply directly.
+# Plotted in sidm/studies/lepton_reco/leptonRecoEff_vs_dR.ipynb
+# ---------------------------------------------------------------------------------------------
+# dR cone around the gen Z_d for the "2nearA" numerator (same cone as the Lxy numerators)
+recoEff_genA_dr = 0.4
+
+def genA_toMu_two_reco_muons(objs, mask, reco, match):
+    """Bool per decayed gen Z_d -> mumu (same structure as daughters_dR): True if the dark photon
+    has two reco muons from objs[reco] nearby, as defined by match ("bothMatched" or "2nearA")."""
+    genAs = decayed_daughter_pairs(objs, mask, "genAs_toMu")
+    reco_muons = objs[reco][mask]
+    if match == "bothMatched":
+        daughters = genAs.children[:, :, :2]  # the two muons used for daughters_dR
+        is_matched = unique_dR_match(ak.flatten(daughters, axis=2), reco_muons, recoEff_lepton_dr)
+        # back to one list of two bools per dark photon: [event][Z_d][daughter]
+        is_matched = ak.unflatten(is_matched, ak.flatten(ak.num(daughters, axis=2), axis=None), axis=1)
+        return ak.all(is_matched, axis=2)
+    if match == "2nearA":
+        return ak.sum(genAs.metric_table(reco_muons) < recoEff_genA_dr, axis=2) >= 2
+    raise ValueError(f"unknown match '{match}', use 'bothMatched' or '2nearA'")
+
+def genA_toMu_dR_recoEff(reco, match="bothMatched", logx=False):
+    """Numerator hist: dR(mu, mu) of the gen Z_d -> mumu with two reco muons from objs[reco]
+    nearby. Binned exactly like genA_toMu_daughters_dR (logx=False) or
+    genA_toMu_daughters_dR_logx (logx=True), which are the denominators."""
+    def fill(objs, mask):
+        two_reco = genA_toMu_two_reco_muons(objs, mask, reco, match)
+        return daughters_dR(objs, mask, "genAs_toMu")[two_reco]
+    if logx:
+        axis = hist.axis.Regular(80, 1e-4, 1.0, name="genA_toMu_daughters_dR_logx",
+                                 label=r"$\Delta R(\mu, \mu)$ from same $Z_d$",
+                                 transform=hist.axis.transform.log)
+    else:
+        axis = hist.axis.Regular(100, 0, 1.0, name="genA_toMu_daughters_dR",
+                                 label=r"$\Delta R(\mu, \mu)$ from same $Z_d$")
+    return h.Histogram([h.Axis(axis, fill)])
+
+for _reco in ["muons", "dsaMuons"]:
+    for _match in ["bothMatched", "2nearA"]:
+        hist_defs[f"genA_toMu_{_match}_{_reco}_dR"] = genA_toMu_dR_recoEff(_reco, _match)
+        hist_defs[f"genA_toMu_{_match}_{_reco}_dR_logx"] = genA_toMu_dR_recoEff(_reco, _match, logx=True)

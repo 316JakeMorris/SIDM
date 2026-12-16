@@ -592,6 +592,19 @@ lepton_recoEff_lxy: &lepton_recoEff_lxy
   - "genA_toMu_matched_dsaMuons_lxy"
   - "genA_toMu_matched_dsaMuons_lxyLowRange"
 
+# numerator/denominator hists for PF and DSA muon reco efficiency vs dR(mu, mu) of the dark photon
+lepton_recoEff_dR: &lepton_recoEff_dR
+  - "genA_toMu_daughters_dR"
+  - "genA_toMu_daughters_dR_logx"
+  - "genA_toMu_bothMatched_muons_dR"
+  - "genA_toMu_bothMatched_muons_dR_logx"
+  - "genA_toMu_bothMatched_dsaMuons_dR"
+  - "genA_toMu_bothMatched_dsaMuons_dR_logx"
+  - "genA_toMu_2nearA_muons_dR"
+  - "genA_toMu_2nearA_muons_dR_logx"
+  - "genA_toMu_2nearA_dsaMuons_dR"
+  - "genA_toMu_2nearA_dsaMuons_dR_logx"
+
 # numerator/denominator hists for lepton reco efficiency vs dark photon Lxy, per gen lepton
 lepton_recoEff_perLepton_lxy: &lepton_recoEff_perLepton_lxy
   - "genEs_fromA_lxy_recoEff"
